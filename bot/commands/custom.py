@@ -10,15 +10,20 @@ class Custom(commands.Cog):
 
     group = app_commands.Group(name='custom', description='Create and use server custom commands')
 
+    async def _prefix_for(self, guild_id: int) -> str:
+        config = await self.bot.guild_config.get(guild_id)
+        return (config or {}).get('command_prefix') or ','
+
     @group.command(name='set', description='Create or update a custom prefix command')
     @app_commands.guild_only()
     @app_commands.checks.has_permissions(manage_guild=True)
     async def set(self, i, name: str, response: str):
         clean = name.lower().strip().replace(' ', '-')[:64]
-        if not clean or clean.startswith('/') or clean.startswith(self.bot.command_prefix):
+        if not clean or clean.startswith('/'):
             return await i.response.send_message(embed=error_embed('Invalid command name', 'Use a simple name such as `rules` or `socials`.'), ephemeral=True)
         await self.bot.custom_commands.set(i.guild_id, clean, response[:1900])
-        await i.response.send_message(embed=success_embed('Custom command saved', f'Use `{self.bot.command_prefix}{clean}` to run it.'))
+        prefix = await self._prefix_for(i.guild_id)
+        await i.response.send_message(embed=success_embed('Custom command saved', f'Use `{prefix}{clean}` to run it.'))
 
     @group.command(name='use', description='Run a saved custom command')
     @app_commands.guild_only()
@@ -35,7 +40,8 @@ class Custom(commands.Cog):
     async def remove(self, i, name: str):
         clean = name.lower().strip().replace(' ', '-')[:64]
         await self.bot.custom_commands.remove(i.guild_id, clean)
-        await i.response.send_message(embed=success_embed('Custom command removed', f'`{self.bot.command_prefix}{clean}` has been removed.'))
+        prefix = await self._prefix_for(i.guild_id)
+        await i.response.send_message(embed=success_embed('Custom command removed', f'`{prefix}{clean}` has been removed.'))
 
     @group.command(name='list', description='List saved custom commands')
     @app_commands.guild_only()
