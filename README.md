@@ -219,15 +219,11 @@ Examples:
 ,play song
 
 
-The repository contains COMMAND_PREFIX in .env.example, but the current Settings implementation uses a hardcoded comma.
+Each server can choose its own prefix with `/prefix set` or `,prefix set`. The default prefix is `,`.
 
 
 
-Therefore, , is the actual prefix in the current codebase.
-
-
-
-If configurable prefixes are added later, this README should be updated at the same time.
+To view the current server prefix, use `/prefix` or `,prefix`. To restore the default, use `/prefix reset` or `,prefix reset`.
 
 Slash Commands
 
