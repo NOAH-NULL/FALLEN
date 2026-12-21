@@ -40,8 +40,9 @@ class Prefix(commands.Cog):
     @commands.has_guild_permissions(manage_guild=True)
     @app_commands.checks.has_permissions(manage_guild=True)
     async def reset_prefix(self, ctx):
-        await self.bot.guild_config.update(ctx.guild.id, command_prefix=",")
-        await ctx.send("Prefix reset to `,`.")
+        default_prefix = ","
+        await self.bot.guild_config.update(ctx.guild.id, command_prefix=default_prefix)
+        await ctx.send(f"Prefix reset to `{discord.utils.escape_markdown(default_prefix)}`.")
 
     async def cog_command_error(self, ctx, error):
         if isinstance(error, commands.MissingPermissions):
