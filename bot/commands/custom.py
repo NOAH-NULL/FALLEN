@@ -54,7 +54,8 @@ class Custom(commands.Cog):
             names = list(result.scalars())
         embed = info_embed('Custom Commands', 'Saved custom prefix commands for this server.')
         if names:
-            embed.description = '\n'.join(f'`{self.bot.command_prefix}{name}`' for name in names[:50])
+            prefix = await self._prefix_for(i.guild_id)
+            embed.description = '\n'.join(f'`{prefix}{name}`' for name in names[:50])
             embed.set_footer(text=f'{len(names)} command(s) configured')
         else:
             embed.description = 'No custom commands have been created yet.'
